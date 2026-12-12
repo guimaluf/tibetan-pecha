@@ -161,11 +161,15 @@
   }
 }
 
+\dim_new:N \g_pecha_titlewidth_dim
+
 \bool_if:NTF \g_pecha_print_portrait_bool {
   \RequirePackage[margin=2.5cm,paperwidth=\paperwidth,paperheight=\paperheight]{geometry}
+  \dim_set_eq:NN \g_pecha_titlewidth_dim \textwidth
 }{
   \bool_if:NTF \g_pecha_print_landscape_bool {
     \RequirePackage[margin=2.5cm,paperwidth=\paperwidth,paperheight=\paperheight,landscape]{geometry}
+    \dim_set_eq:NN \g_pecha_titlewidth_dim \textwidth
   }{
     \bool_if:NTF \g_pecha_singleframe_bool
       { \dim_set:Nn \g_pecha_rulers_dim {1.6pt} }
@@ -177,7 +181,6 @@
     \dim_new:N \g_pecha_titledim_dim
     \dim_new:N \g_pecha_pechawidth_dim
     \dim_new:N \g_pecha_textwidth_saved_dim
-    \dim_new:N \g_pecha_titlewidth_dim
     \dim_new:N \g_pecha_outermargin_dim
     \dim_new:N \g_pecha_innermargin_horiz_dim
     \dim_new:N \g_pecha_innermargin_vert_dim
@@ -461,13 +464,13 @@
     \centering
     { \pechatibfont \g_pecha_title_tl } \par\medskip
     \tl_if_empty:NF \g_pecha_translatedauthor_tl {
-      \textit{ \g_pecha_translatedauthor_tl } \par\smallskip
+      {\normalfont\small\itshape\g_pecha_translatedauthor_tl} \par\smallskip
     }
     \tl_if_empty:NF \g_pecha_subtitle_tl {
       { \pechatibfont \g_pecha_subtitle_tl } \par\smallskip
     }
     \tl_if_empty:NF \g_pecha_date_tl {
-      \small \g_pecha_date_tl \par
+      \normalfont\small \g_pecha_date_tl \par
     }
   }}
   \begin{pechatitlepage}
@@ -827,7 +830,7 @@
   \par\vskip 2pt
   \bgroup
     \parskip=0pt
-    \normalfont\small\itshape
+\normalfont\small\itshape
     \setlength{\leftskip}{1.5em}
     #1%
   \egroup
@@ -845,8 +848,16 @@
 
 \newcommand{\pechatext}[1]{\begin{pecha}#1\end{pecha}}
 
-\renewcommand{\section}[1]{\par\medskip{\small\bfseries#1}\par\smallskip}
-\renewcommand{\subsection}[1]{\par\smallskip{\small\bfseries#1}\par\smallskip}
+\renewcommand{\section}[1]{%
+  \par\medskip
+  {\pechatibfont\small\bfseries#1}%
+  \par\smallskip
+}
+\renewcommand{\subsection}[1]{%
+  \par\smallskip
+  {\pechatibfont\small\bfseries#1}%
+  \par\smallskip
+}
 
 \newlength{\pechaglossarycolsep}
 \setlength{\pechaglossarycolsep}{2em}
@@ -862,7 +873,7 @@
     \hbox{
       \hbox_to_wd:nn { 0.28\textwidth } { \hfil }
       \hbox_to_wd:nn { \pechaglossarycolsep } { \hfil }
-      \hbox_to_wd:nn { 0.44\textwidth } { \footnotesize\itshape #3 \hfil }
+      \hbox_to_wd:nn { 0.44\textwidth } { \pechatibfont\footnotesize #3 \hfil }
     }
   }
   \par\vskip 2pt
