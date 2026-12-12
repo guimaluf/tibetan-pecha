@@ -968,21 +968,19 @@
 \tl_new:N \g_pecha_fontscale_tl
 \tl_set:Nn \g_pecha_fontscale_tl {1.0}
 
+\cs_new_protected:Npn \__pecha_reload_font: {
+  \cs_undefine:N \pechatibfont
+  \edef \l_pecha_font_name_tmp { \g_pecha_fontname_tl }
+  \newfontfamily \pechatibfont
+    [ Script=Tibetan,~Scale=\g_pecha_fontscale_tl ]
+    { \l_pecha_font_name_tmp }
+}
+
 \bool_if:NT \g_pecha_unicode_bool {
   \tl_new:N \g_pecha_fontname_tl
   \tl_set:Nn \g_pecha_fontname_tl {Noto~Serif~Tibetan}
-  \newfontfamily\pechatibfont[Script=Tibetan,Scale=1.0]{Noto~Serif~Tibetan}
+  \newfontfamily\pechatibfont[Script=Tibetan]{Noto~Serif~Tibetan}
   \providecommand{\pechatranslationfont}{\pelatinfont}
-}
-
-\cs_new_protected:Npn \__pecha_reload_font: {
-  \group_begin:
-    \edef \l_pecha_font_scale_tmp { \g_pecha_fontscale_tl }
-    \edef \l_pecha_font_name_tmp { \g_pecha_fontname_tl }
-    \renewfontfamily \pechatibfont
-      [ Script=Tibetan,~Scale=\l_pecha_font_scale_tmp ]
-      { \l_pecha_font_name_tmp }
-  \group_end:
 }
 
 \AtBeginDocument{
