@@ -15,6 +15,8 @@
 \bool_new:N \g_pecha_septitle_bool
 \bool_new:N \g_pecha_has_title_bool
 \bool_new:N \g_pecha_noframe_bool
+\bool_new:N \g_pecha_print_portrait_bool
+\bool_new:N \g_pecha_print_landscape_bool
 
 \bool_set_true:N \g_pecha_unicode_bool
 \bool_set_false:N \g_pecha_wylie_bool
@@ -29,6 +31,19 @@
 \DeclareOption{wylie}{
   \bool_set_true:N \g_pecha_wylie_bool
   \bool_set_false:N \g_pecha_unicode_bool
+}
+
+\DeclareOption{a4print}{
+  \bool_set_true:N \g_pecha_print_portrait_bool
+  \bool_set_true:N \g_pecha_noframe_bool
+  \dim_set:Nn \paperwidth {210mm}
+  \dim_set:Nn \paperheight {297mm}
+}
+\DeclareOption{a4printlandscape}{
+  \bool_set_true:N \g_pecha_print_landscape_bool
+  \bool_set_true:N \g_pecha_noframe_bool
+  \dim_set:Nn \paperwidth {297mm}
+  \dim_set:Nn \paperheight {210mm}
 }
 
 \DeclareOption{a4pecha3}{
@@ -124,10 +139,6 @@
 \ExecuteOptions{a4pecha2,doubleframe,10pt,mediumpage}
 \ProcessOptions
 
-\bool_if:NTF \g_pecha_singleframe_bool
-  { \dim_set:Nn \g_pecha_rulers_dim {1.6pt} }
-  { \dim_set:Nn \g_pecha_rulers_dim {9.2pt} }
-
 \sys_if_engine_xetex:T { \bool_set_true:N \g_pecha_unicode_bool }
 \sys_if_engine_luatex:T { \bool_set_true:N \g_pecha_unicode_bool }
 \sys_if_engine_pdftex:T {
@@ -150,83 +161,95 @@
   }
 }
 
-\dim_new:N \g_pecha_marginht_dim
-\dim_new:N \g_pecha_margindp_dim
-\dim_new:N \g_pecha_pechadim_dim
-\dim_new:N \g_pecha_titledim_dim
-\dim_new:N \g_pecha_pechawidth_dim
-\dim_new:N \g_pecha_textwidth_saved_dim
-\dim_new:N \g_pecha_titlewidth_dim
-\dim_new:N \g_pecha_outermargin_dim
-\dim_new:N \g_pecha_innermargin_horiz_dim
-\dim_new:N \g_pecha_innermargin_vert_dim
+\bool_if:NTF \g_pecha_print_portrait_bool {
+  \RequirePackage[margin=2.5cm,paperwidth=\paperwidth,paperheight=\paperheight]{geometry}
+}{
+  \bool_if:NTF \g_pecha_print_landscape_bool {
+    \RequirePackage[margin=2.5cm,paperwidth=\paperwidth,paperheight=\paperheight,landscape]{geometry}
+  }{
+    \bool_if:NTF \g_pecha_singleframe_bool
+      { \dim_set:Nn \g_pecha_rulers_dim {1.6pt} }
+      { \dim_set:Nn \g_pecha_rulers_dim {9.2pt} }
 
-\dim_set:Nn \g_pecha_marginht_dim {3ex}
-\dim_set:Nn \g_pecha_margindp_dim {1ex}
-\dim_set:Nn \g_pecha_outermargin_dim {8mm}
-\dim_set:Nn \g_pecha_innermargin_horiz_dim {4ex}
-\dim_set:Nn \g_pecha_innermargin_vert_dim  {25pt}
+    \dim_new:N \g_pecha_marginht_dim
+    \dim_new:N \g_pecha_margindp_dim
+    \dim_new:N \g_pecha_pechadim_dim
+    \dim_new:N \g_pecha_titledim_dim
+    \dim_new:N \g_pecha_pechawidth_dim
+    \dim_new:N \g_pecha_textwidth_saved_dim
+    \dim_new:N \g_pecha_titlewidth_dim
+    \dim_new:N \g_pecha_outermargin_dim
+    \dim_new:N \g_pecha_innermargin_horiz_dim
+    \dim_new:N \g_pecha_innermargin_vert_dim
 
-\newcounter{pechasheet}
-\setcounter{pechasheet}{1}
+    \dim_set:Nn \g_pecha_marginht_dim {3ex}
+    \dim_set:Nn \g_pecha_margindp_dim {1ex}
+    \dim_set:Nn \g_pecha_outermargin_dim {8mm}
+    \dim_set:Nn \g_pecha_innermargin_horiz_dim {4ex}
+    \dim_set:Nn \g_pecha_innermargin_vert_dim  {25pt}
 
-\dim_gset:Nn \g_pecha_pechadim_dim {6em}
-\dim_gadd:Nn \g_pecha_pechadim_dim { \g_pecha_rulers_dim }
-\dim_gadd:Nn \g_pecha_pechadim_dim { 2\g_pecha_marginht_dim }
-\dim_gadd:Nn \g_pecha_pechadim_dim { 2\g_pecha_margindp_dim }
+    \newcounter{pechasheet}
+    \setcounter{pechasheet}{1}
 
-\dim_set:Nn \textwidth { \paperwidth - 2\g_pecha_outermargin_dim }
-\dim_gset_eq:NN \g_pecha_pechawidth_dim \textwidth
-\dim_gset:Nn \g_pecha_titledim_dim { 0.2\textwidth }
+    \dim_gset:Nn \g_pecha_pechadim_dim {6em}
+    \dim_gadd:Nn \g_pecha_pechadim_dim { \g_pecha_rulers_dim }
+    \dim_gadd:Nn \g_pecha_pechadim_dim { 2\g_pecha_marginht_dim }
+    \dim_gadd:Nn \g_pecha_pechadim_dim { 2\g_pecha_margindp_dim }
 
-\dim_gsub:Nn \textwidth { \g_pecha_pechadim_dim }
-\dim_gset_eq:NN \g_pecha_textwidth_saved_dim \textwidth
+    \dim_set:Nn \textwidth { \paperwidth - 2\g_pecha_outermargin_dim }
+    \dim_gset_eq:NN \g_pecha_pechawidth_dim \textwidth
+    \dim_gset:Nn \g_pecha_titledim_dim { 0.2\textwidth }
 
-\bool_if:NT \g_pecha_fancyframe_bool {
-  \dim_gsub:Nn \textwidth { 12em }
+    \dim_gsub:Nn \textwidth { \g_pecha_pechadim_dim }
+    \dim_gset_eq:NN \g_pecha_textwidth_saved_dim \textwidth
+
+    \bool_if:NT \g_pecha_fancyframe_bool {
+      \dim_gsub:Nn \textwidth { 12em }
+    }
+
+    \dim_gset:Nn \g_pecha_titlewidth_dim { \textwidth - \g_pecha_titledim_dim }
+
+    \dim_set_eq:NN \textheight \g_pecha_pheight_dim
+
+    \setlength{\headheight}{0pt}
+    \setlength{\headsep}{0pt}
+    \setlength{\marginparsep}{0pt}
+    \setlength{\marginparwidth}{0pt}
+    \setlength{\footskip}{0pt}
+    \setlength{\marginparpush}{0pt}
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{12pt}
+
+    \dim_set:Nn \oddsidemargin {0pt}
+    \dim_set_eq:NN \evensidemargin \oddsidemargin
+    \dim_set:Nn \topmargin {0pt}
+
+    \pagenumbering{arabic}
+
+    \sys_if_engine_pdftex:T {
+      \dim_set_eq:NN \pdfpagewidth \paperwidth
+      \dim_set_eq:NN \pdfpageheight \paperheight
+    }
+    \sys_if_engine_xetex:T {
+      \dim_set_eq:NN \pdfpagewidth \paperwidth
+      \dim_set_eq:NN \pdfpageheight \paperheight
+    }
+    \sys_if_engine_luatex:T {
+      \dim_set_eq:NN \pdfpagewidth \paperwidth
+      \dim_set_eq:NN \pdfpageheight \paperheight
+    }
+
+    \hsize=\textwidth
+
+    \hoffset=-1in
+    \voffset=-1in
+
+    \pagestyle{empty}
+
+    \renewcommand{\baselinestretch}{0.7}
+    \raggedbottom
+  }
 }
-
-\dim_gset:Nn \g_pecha_titlewidth_dim { \textwidth - \g_pecha_titledim_dim }
-
-\dim_set_eq:NN \textheight \g_pecha_pheight_dim
-
-\setlength{\headheight}{0pt}
-\setlength{\headsep}{0pt}
-\setlength{\marginparsep}{0pt}
-\setlength{\marginparwidth}{0pt}
-\setlength{\footskip}{0pt}
-\setlength{\marginparpush}{0pt}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{12pt}
-
-\dim_set:Nn \oddsidemargin {0pt}
-\dim_set_eq:NN \evensidemargin \oddsidemargin
-\dim_set:Nn \topmargin {0pt}
-
-\pagenumbering{arabic}
-
-\sys_if_engine_pdftex:T {
-  \dim_set_eq:NN \pdfpagewidth \paperwidth
-  \dim_set_eq:NN \pdfpageheight \paperheight
-}
-\sys_if_engine_xetex:T {
-  \dim_set_eq:NN \pdfpagewidth \paperwidth
-  \dim_set_eq:NN \pdfpageheight \paperheight
-}
-\sys_if_engine_luatex:T {
-  \dim_set_eq:NN \pdfpagewidth \paperwidth
-  \dim_set_eq:NN \pdfpageheight \paperheight
-}
-
-\hsize=\textwidth
-
-\hoffset=-1in
-\voffset=-1in
-
-\pagestyle{empty}
-
-\renewcommand{\baselinestretch}{0.7}
-\raggedbottom
 
 \tl_new:N \g_pecha_oleft_tl
 \tl_new:N \g_pecha_oleft_alt_tl
@@ -650,7 +673,11 @@
   }
 }
 
-\def\@outputpage{\pecha_outputpage:}
+\bool_if:NF \g_pecha_print_portrait_bool {
+  \bool_if:NF \g_pecha_print_landscape_bool {
+    \def\@outputpage{\pecha_outputpage:}
+  }
+}
 
 \tl_new:N \l_pecha_theleft_tl
 \tl_new:N \l_pecha_theright_tl
@@ -750,11 +777,11 @@
     \prop_gput:Nnn \g_pecha_gloss_prop {#1} {#2}
     \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#1}{#2}{#3} }
     \group_begin:
-      \nobreak\kern 0.6em
-      \smash{\raisebox{1.2em}{\makebox[0pt][c]{\pechaglossfont\pechaglosscolor#2}}}%
+      \nobreak\kern 0.1em
+      \smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechaglossfont\pechaglosscolor#2}}}%
       {\pechatibfont#1}%
     \group_end:
-    \skip_horizontal:n { 0.3em plus 0.1em minus 0.05em }
+    \skip_horizontal:n { 0.0em plus 0.1em minus 0.05em }
     \tex_penalty:D 0
   }
 }
@@ -818,6 +845,9 @@
 
 \newcommand{\pechatext}[1]{\begin{pecha}#1\end{pecha}}
 
+\renewcommand{\section}[1]{\par\medskip{\small\bfseries#1}\par\smallskip}
+\renewcommand{\subsection}[1]{\par\smallskip{\small\bfseries#1}\par\smallskip}
+
 \newlength{\pechaglossarycolsep}
 \setlength{\pechaglossarycolsep}{2em}
 
@@ -855,7 +885,9 @@
     }
   }
   \par
-  \bool_set_false:N \g_pecha_noframe_bool
+\bool_set_false:N \g_pecha_noframe_bool
+\bool_set_false:N \g_pecha_print_portrait_bool
+\bool_set_false:N \g_pecha_print_landscape_bool
 }
 
 \newcommand{\pechaglossarytitle}[1]{
