@@ -1,3 +1,40 @@
+% === pecha document class --- available options ===
+% Paper formats:
+%   a4pecha2*   a4pecha3   a4paper          (297mm wide)
+%   a5pecha2    a5pecha3   a5paper          (210mm wide)
+%   b5pecha2    b5pecha3   b5paper          (250mm wide)
+%   letterpecha2 letterpecha3 letterpaper   (11in wide)
+%   legalpecha2  legalpecha3  legalpaper    (14in wide)
+%   executivepaper
+% Print modes (plain A4, no pecha frames):
+%   a4print   a4printlandscape
+%
+% Layout & frames:
+%   duplex        disable even-page rotation (short-edge flip)
+%   rotate*       rotate even pages 180 degrees
+%   doubleframe*  double line frame
+%   simpleframe   single line frame
+%   fancyframe    decorative frame with extra margins
+%   narrowpage    shorter pecha content (26ex)
+%   mediumpage*   default pecha height (28ex)
+%   widepage      taller pecha content (33ex)
+%   extrawide     maximum pecha height (36ex)
+%
+% Typography & features:
+%   wylie         use Wylie transliteration (ctib) instead of Unicode
+%   septitle      separate title on its own sheet
+%   glossspace    always reserve gloss space (for handwriting),
+%                 even without gloss content or on repeated words
+%
+% Font setup commands:
+%   \setpechafont{Jomolhari}        Tibetan font
+%   \setlatinfont{Noto Serif}       Latin font (glosses, translations,
+%                                   glossary, title page)
+%   \settranslationfont{Charis~SIL} font for translation blocks
+%
+% * = default
+% ================================================================
+
 \documentclass[duplex]{pecha}
 
 \setpechafont{Jomolhari}
