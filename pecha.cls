@@ -17,6 +17,7 @@
 \bool_new:N \g_pecha_noframe_bool
 \bool_new:N \g_pecha_print_portrait_bool
 \bool_new:N \g_pecha_print_landscape_bool
+\bool_new:N \g_pecha_glossspace_bool
 
 \bool_set_true:N \g_pecha_unicode_bool
 \bool_set_false:N \g_pecha_wylie_bool
@@ -27,6 +28,7 @@
 \bool_set_false:N \g_pecha_has_title_bool
 \bool_set_false:N \g_pecha_duplex_bool
 \bool_set_false:N \g_pecha_noframe_bool
+\bool_set_false:N \g_pecha_glossspace_bool
 
 \DeclareOption{wylie}{
   \bool_set_true:N \g_pecha_wylie_bool
@@ -127,6 +129,7 @@
   \bool_set_true:N \g_pecha_singleframe_bool
 }
 \DeclareOption{septitle}{\bool_set_true:N \g_pecha_septitle_bool}
+\DeclareOption{glossspace}{\bool_set_true:N \g_pecha_glossspace_bool}
 
 \dim_new:N \g_pecha_pheight_dim
 \DeclareOption{narrowpage}{\dim_set:Nn \g_pecha_pheight_dim {26ex}}
@@ -464,13 +467,13 @@
     \centering
     { \pechatibfont \g_pecha_title_tl } \par\medskip
     \tl_if_empty:NF \g_pecha_translatedauthor_tl {
-      {\normalfont\small\itshape\g_pecha_translatedauthor_tl} \par\smallskip
+      {\pelatinfont\small\itshape\g_pecha_translatedauthor_tl} \par\smallskip
     }
     \tl_if_empty:NF \g_pecha_subtitle_tl {
       { \pechatibfont \g_pecha_subtitle_tl } \par\smallskip
     }
     \tl_if_empty:NF \g_pecha_date_tl {
-      \normalfont\small \g_pecha_date_tl \par
+      \pelatinfont\small \g_pecha_date_tl \par
     }
   }}
   \begin{pechatitlepage}
@@ -763,19 +766,26 @@
 
 \newcommand{\pechaglosssize}{\fontsize{6pt}{7pt}\selectfont}
 \newcommand{\pechaglosscolor}{\color{gray}}
-\newcommand{\pechaglossfont}{\normalfont\pechaglosssize}
+\newcommand{\pechaglossfont}{\pelatinfont\pechaglosssize}
 \newcommand{\pechatextsize}{\large}
 
 \prop_new:N \g_pecha_gloss_prop
 \prop_new:N \g_pecha_seen_prop
 \seq_new:N \g_pecha_gloss_order_seq
 
+\bool_new:N \l_pecha_should_gloss_bool
+
 \cs_new_protected:Npn \pecha_gloss_render:nnn #1#2#3 {
-  \prop_if_in:NnTF \g_pecha_seen_prop {#1} {
-    { \pechatibfont #1 }
-    \skip_horizontal:n { 0.3em plus 0.1em minus 0.05em }
-    \tex_penalty:D 0
+  \bool_if:NTF \g_pecha_glossspace_bool {
+    \bool_set_true:N \l_pecha_should_gloss_bool
   }{
+    \prop_if_in:NnTF \g_pecha_seen_prop {#1} {
+      \bool_set_false:N \l_pecha_should_gloss_bool
+    }{
+      \bool_set_true:N \l_pecha_should_gloss_bool
+    }
+  }
+  \bool_if:NTF \l_pecha_should_gloss_bool {
     \prop_gput:Nnn \g_pecha_seen_prop {#1} {1}
     \prop_gput:Nnn \g_pecha_gloss_prop {#1} {#2}
     \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#1}{#2}{#3} }
@@ -785,6 +795,10 @@
       {\pechatibfont#1}%
     \group_end:
     \skip_horizontal:n { 0.0em plus 0.1em minus 0.05em }
+    \tex_penalty:D 0
+  }{
+    { \pechatibfont #1 }
+    \skip_horizontal:n { 0.3em plus 0.1em minus 0.05em }
     \tex_penalty:D 0
   }
 }
@@ -830,7 +844,7 @@
   \par\vskip 2pt
   \bgroup
     \parskip=0pt
-\normalfont\small\itshape
+\pechatranslationfont\small\itshape
     \setlength{\leftskip}{1.5em}
     #1%
   \egroup
@@ -866,7 +880,7 @@
   \hbox{
     \hbox_to_wd:nn { 0.28\textwidth } { \raggedleft { \pechatibfont #1 } \hfil }
     \hbox_to_wd:nn { \pechaglossarycolsep } { \hfil }
-    \hbox_to_wd:nn { 0.44\textwidth } { #2 \hfil }
+    \hbox_to_wd:nn { 0.44\textwidth } { \pelatinfont #2 \hfil }
   }
   \tl_if_empty:nF {#3} {
     \par
@@ -927,6 +941,16 @@
   }
 }
 
+\newcommand{\pelatinfont}{\normalfont}
+
+\newcommand{\setlatinfont}[1]{
+  \bool_if:NTF \g_pecha_unicode_bool {
+    \RenewDocumentCommand{\pelatinfont}{}{\fontspec{#1}}
+  }{
+    \ClassWarning{pecha}{setlatinfont~has~no~effect~in~wylie~mode}
+  }
+}
+
 \newcommand{\setpechamargins}[3]{
   \dim_set:Nn \g_pecha_outermargin_dim {#1}
   \dim_set:Nn \g_pecha_innermargin_horiz_dim {#2}
@@ -935,7 +959,7 @@
 
 \bool_if:NT \g_pecha_unicode_bool {
   \newfontfamily\pechatibfont[Script=Tibetan]{Noto~Serif~Tibetan}
-  \providecommand{\pechatranslationfont}{\normalfont}
+  \providecommand{\pechatranslationfont}{\pelatinfont}
 }
 
 \AtBeginDocument{
@@ -946,6 +970,25 @@
       \ClassWarning{pecha}{No~Tibetan~font~set.~Use~\string\setpechafont\space to~set~one.}
     }{}
   }
+}
+
+\cs_new:Nn \pecha_mantra_size: { \Large }
+
+\keys_define:nn { pecha / mantra } {
+  center .bool_set:N  = \l_pecha_mantra_center_bool,
+  center .default:n   = true,
+  center .initial:n   = false,
+  size   .code:n      = { \cs_set:Nn \pecha_mantra_size: { #1 } },
+}
+
+\NewDocumentCommand{\mantra}{O{} m}{
+  \group_begin:
+    \keys_set:nn { pecha / mantra } { #1 }
+    \par\bigskip
+    \bool_if:NT \l_pecha_mantra_center_bool { \centering }
+    {\pechatibfont \pecha_mantra_size: #2}
+    \par\bigskip
+  \group_end:
 }
 
 \endinput
