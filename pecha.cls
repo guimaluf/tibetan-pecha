@@ -164,11 +164,11 @@
 \dim_new:N \g_pecha_titlewidth_dim
 
 \bool_if:NTF \g_pecha_print_portrait_bool {
-  \RequirePackage[margin=2.5cm,paperwidth=\paperwidth,paperheight=\paperheight]{geometry}
+  \RequirePackage[margin=2.5cm]{geometry}
   \dim_set_eq:NN \g_pecha_titlewidth_dim \textwidth
 }{
   \bool_if:NTF \g_pecha_print_landscape_bool {
-    \RequirePackage[margin=2.5cm,paperwidth=\paperwidth,paperheight=\paperheight,landscape]{geometry}
+    \RequirePackage[margin=2.5cm,landscape]{geometry}
     \dim_set_eq:NN \g_pecha_titlewidth_dim \textwidth
   }{
     \bool_if:NTF \g_pecha_singleframe_bool
@@ -941,7 +941,7 @@
 \AtBeginDocument{
   \bool_if:NT \g_pecha_unicode_bool {
     \XeTeXlinebreaklocale "bo"
-    \XeTeXlinebreakskip 0pt plus 0.1pt minus 0.05pt
+    \XeTeXlinebreakskip 0pt~plus~0.1pt~minus~0.05pt
     \@ifundefined{pechatibfont}{
       \ClassWarning{pecha}{No~Tibetan~font~set.~Use~\string\setpechafont\space to~set~one.}
     }{}
