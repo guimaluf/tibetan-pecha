@@ -865,12 +865,12 @@
 \renewcommand{\section}[1]{%
   \par\medskip
   {\pechatibfont\small\bfseries#1}%
-  \par\smallskip
+  \smallskip
 }
 \renewcommand{\subsection}[1]{%
   \par\smallskip
   {\pechatibfont\small\bfseries#1}%
-  \par\smallskip
+  \smallskip
 }
 
 \newlength{\pechaglossarycolsep}
@@ -925,9 +925,17 @@
   \tl_use:N \g_pecha_glossary_title_tl
 }
 
+\newcommand{\setpechascale}[1]{
+  \tl_set:Nn \g_pecha_fontscale_tl {#1}
+  \bool_if:NT \g_pecha_unicode_bool {
+    \__pecha_reload_font:
+  }
+}
+
 \newcommand{\setpechafont}[1]{
   \bool_if:NTF \g_pecha_unicode_bool {
-    \RenewDocumentCommand{\pechatibfont}{}{\fontspec[Script=Tibetan]{#1}}
+    \tl_set:Nn \g_pecha_fontname_tl {#1}
+    \__pecha_reload_font:
   }{
     \ClassWarning{pecha}{setpechafont~has~no~effect~in~wylie~mode}
   }
@@ -957,9 +965,24 @@
   \dim_set:Nn \g_pecha_innermargin_vert_dim {#3}
 }
 
+\tl_new:N \g_pecha_fontscale_tl
+\tl_set:Nn \g_pecha_fontscale_tl {1.0}
+
 \bool_if:NT \g_pecha_unicode_bool {
-  \newfontfamily\pechatibfont[Script=Tibetan]{Noto~Serif~Tibetan}
+  \tl_new:N \g_pecha_fontname_tl
+  \tl_set:Nn \g_pecha_fontname_tl {Noto~Serif~Tibetan}
+  \newfontfamily\pechatibfont[Script=Tibetan,Scale=1.0]{Noto~Serif~Tibetan}
   \providecommand{\pechatranslationfont}{\pelatinfont}
+}
+
+\cs_new_protected:Npn \__pecha_reload_font: {
+  \group_begin:
+    \edef \l_pecha_font_scale_tmp { \g_pecha_fontscale_tl }
+    \edef \l_pecha_font_name_tmp { \g_pecha_fontname_tl }
+    \renewfontfamily \pechatibfont
+      [ Script=Tibetan,~Scale=\l_pecha_font_scale_tmp ]
+      { \l_pecha_font_name_tmp }
+  \group_end:
 }
 
 \AtBeginDocument{
