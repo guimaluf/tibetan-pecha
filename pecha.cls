@@ -863,12 +863,12 @@
 \newcommand{\pechatext}[1]{\begin{pecha}#1\end{pecha}}
 
 \renewcommand{\section}[1]{%
-  \par\medskip
+  \medskip
   {\pechatibfont\small\bfseries#1}%
   \smallskip
 }
 \renewcommand{\subsection}[1]{%
-  \par\smallskip
+  \smallskip
   {\pechatibfont\small\bfseries#1}%
   \smallskip
 }
