@@ -763,10 +763,14 @@
     }
     \IfNoValueTF{#4} {
       \__pecha_auxgloss_write:nnn {#2} {#3} {}
-      \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{} }
+      \seq_if_in:NnF \g_pecha_gloss_order_seq { {#2}{#3}{} } {
+        \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{} }
+      }
     }{
       \__pecha_auxgloss_write:nnn {#2} {#3} {#4}
-      \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{#4} }
+      \seq_if_in:NnF \g_pecha_gloss_order_seq { {#2}{#3}{#4} } {
+        \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{#4} }
+      }
     }
   }
 }
