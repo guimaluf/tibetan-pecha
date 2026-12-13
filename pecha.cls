@@ -1107,9 +1107,9 @@
   \group_end:
 }
 
-\NewDocumentCommand{\drilbu}{}{{\pechatibfont\small ࿄}}
-\NewDocumentCommand{\dorje}{}{{\pechatibfont\small ࿅}}
-\NewDocumentCommand{\phurba}{}{{\pechatibfont\small ࿈}}
+\NewDocumentCommand{\drilbu}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\pechaglosscolor ࿄}}}}
+\NewDocumentCommand{\dorje}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\pechaglosscolor ࿅}}}}
+\NewDocumentCommand{\phurba}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\pechaglosscolor ࿈}}}}
 \NewDocumentCommand{\damaru}{}{\drilbu}
 
 \endinput
