@@ -737,41 +737,49 @@
   }
 }
 
-\NewDocumentCommand{\pg}{s m m +o}{
-  \IfBooleanTF{#1} {
-    \prop_gput:Nnn \g_pecha_allgloss_prop {#2} {#3}
-    \bool_if:NT \g_pecha_inside_bool {
-      \__pecha_render_gloss:nn {#2} {#3}
-    }
+\NewDocumentCommand{\pg}{s m g +o}{
+  \IfNoValueTF{#3} {
+    \__pecha_render_gloss:nn {} {#2}
   }{
-    \prop_gput:Nnn \g_pecha_gloss_prop {#2} {#3}
-    \bool_if:NT \g_pecha_inside_bool {
-      \bool_if:NTF \g_pecha_glossspace_bool {
+    \IfBooleanTF{#1} {
+      \prop_gput:Nnn \g_pecha_allgloss_prop {#2} {#3}
+      \bool_if:NT \g_pecha_inside_bool {
         \__pecha_render_gloss:nn {#2} {#3}
-      }{
-        \prop_if_in:NnTF \g_pecha_seen_prop {#2} {
-          { \pechatibfont #2 }
-        }{
-          \prop_gput:Nnn \g_pecha_seen_prop {#2} {1}
+      }
+    }{
+      \prop_gput:Nnn \g_pecha_gloss_prop {#2} {#3}
+      \bool_if:NT \g_pecha_inside_bool {
+        \bool_if:NTF \g_pecha_glossspace_bool {
           \__pecha_render_gloss:nn {#2} {#3}
+        }{
+          \prop_if_in:NnTF \g_pecha_seen_prop {#2} {
+            { \pechatibfont #2 }
+          }{
+            \prop_gput:Nnn \g_pecha_seen_prop {#2} {1}
+            \__pecha_render_gloss:nn {#2} {#3}
+          }
         }
       }
     }
-  }
-  \IfNoValueTF{#4} {
-    \__pecha_auxgloss_write:nnn {#2} {#3} {}
-    \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{} }
-  }{
-    \__pecha_auxgloss_write:nnn {#2} {#3} {#4}
-    \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{#4} }
+    \IfNoValueTF{#4} {
+      \__pecha_auxgloss_write:nnn {#2} {#3} {}
+      \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{} }
+    }{
+      \__pecha_auxgloss_write:nnn {#2} {#3} {#4}
+      \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{#4} }
+    }
   }
 }
 
-\NewDocumentCommand{\pechagloss}{s m m +o}{
-  \IfBooleanTF{#1} {
-    \IfNoValueTF{#4} { \pg*{#2}{#3} } { \pg*{#2}{#3}[#4] }
+\NewDocumentCommand{\pechagloss}{s m g +o}{
+  \IfNoValueTF{#3} {
+    \pg{#2}
   }{
-    \IfNoValueTF{#4} { \pg{#2}{#3} } { \pg{#2}{#3}[#4] }
+    \IfBooleanTF{#1} {
+      \IfNoValueTF{#4} { \pg*{#2}{#3} } { \pg*{#2}{#3}[#4] }
+    }{
+      \IfNoValueTF{#4} { \pg{#2}{#3} } { \pg{#2}{#3}[#4] }
+    }
   }
 }
 
@@ -945,10 +953,10 @@
 \NewDocumentCommand{\mantra}{O{} m}{
   \group_begin:
     \keys_set:nn { pecha / mantra } { #1 }
-    \bigskip
+    \par\bigskip
     \bool_if:NT \l_pecha_mantra_center_bool { \centering }
     {\pechatibfont \pecha_mantra_size: #2}
-    \bigskip
+    \par\bigskip
   \group_end:
 }
 
