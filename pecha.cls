@@ -18,6 +18,7 @@
 \bool_new:N \g_pecha_print_portrait_bool
 \bool_new:N \g_pecha_print_landscape_bool
 \bool_new:N \g_pecha_glossspace_bool
+\bool_new:N \g_pecha_inside_bool
 
 \bool_set_true:N \g_pecha_unicode_bool
 \bool_set_false:N \g_pecha_wylie_bool
@@ -29,6 +30,7 @@
 \bool_set_false:N \g_pecha_duplex_bool
 \bool_set_false:N \g_pecha_noframe_bool
 \bool_set_false:N \g_pecha_glossspace_bool
+\bool_set_false:N \g_pecha_inside_bool
 
 \DeclareOption{wylie}{
   \bool_set_true:N \g_pecha_wylie_bool
@@ -773,13 +775,6 @@
 \prop_new:N \g_pecha_seen_prop
 \seq_new:N \g_pecha_gloss_order_seq
 \prop_new:N \g_pecha_allgloss_prop
-\tl_new:N \l_pecha_word_tl
-\tl_new:N \l_pecha_out_tl
-\tl_new:N \l_pecha_tail_tl
-\tl_new:N \l_pecha_body_tl
-\tl_new:N \l_pecha_curr_tl
-\tl_new:N \l_pecha_head_tl
-
 \cs_new_protected:Npn \pecha_gloss_output:n #1 {
   \bool_if:NTF \g_pecha_glossspace_bool {
     \prop_get:NnNF \g_pecha_allgloss_prop {#1} \l_tmpa_tl {
@@ -837,8 +832,23 @@
 \NewDocumentCommand{\pg}{s m m +o}{
   \IfBooleanTF{#1} {
     \prop_gput:Nnn \g_pecha_allgloss_prop {#2} {#3}
+    \bool_if:NT \g_pecha_inside_bool {
+      \__pecha_render_gloss:nn {#2} {#3}
+    }
   }{
     \prop_gput:Nnn \g_pecha_gloss_prop {#2} {#3}
+    \bool_if:NT \g_pecha_inside_bool {
+      \bool_if:NTF \g_pecha_glossspace_bool {
+        \__pecha_render_gloss:nn {#2} {#3}
+      }{
+        \prop_if_in:NnTF \g_pecha_seen_prop {#2} {
+          { \pechatibfont #2 }
+        }{
+          \prop_gput:Nnn \g_pecha_seen_prop {#2} {1}
+          \__pecha_render_gloss:nn {#2} {#3}
+        }
+      }
+    }
   }
   \IfNoValueTF{#4} {
     \__pecha_auxgloss_write:nnn {#2} {#3} {}
@@ -851,16 +861,9 @@
 
 \NewDocumentCommand{\pechagloss}{s m m +o}{
   \IfBooleanTF{#1} {
-    \prop_gput:Nnn \g_pecha_allgloss_prop {#2} {#3}
+    \IfNoValueTF{#4} { \pg*{#2}{#3} } { \pg*{#2}{#3}[#4] }
   }{
-    \prop_gput:Nnn \g_pecha_gloss_prop {#2} {#3}
-  }
-  \IfNoValueTF{#4} {
-    \__pecha_auxgloss_write:nnn {#2} {#3} {}
-    \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{} }
-  }{
-    \__pecha_auxgloss_write:nnn {#2} {#3} {#4}
-    \seq_gput_right:Nn \g_pecha_gloss_order_seq { {#2}{#3}{#4} }
+    \IfNoValueTF{#4} { \pg{#2}{#3} } { \pg{#2}{#3}[#4] }
   }
 }
 
@@ -875,82 +878,16 @@
   \par\vskip 2pt
 }
 
-\cs_new_protected:Npn \__pecha_build_word:N #1 {
-  \tl_put_right:Nn \l_pecha_word_tl {#1}
-  \tl_put_right:Nn \l_pecha_out_tl {#1}
-}
-
-\cs_new_protected:Npn \__pecha_flush_word_to_out: {
-  \tl_if_empty:NF \l_pecha_word_tl {
-    \tl_put_right:Nx \l_pecha_out_tl {
-      \exp_not:N \pecha_gloss_output:n { \exp_not:V \l_pecha_word_tl }
-    }
-    \tl_clear:N \l_pecha_word_tl
-  }
-}
-
-\cs_new_protected:Npn \pecha_flush_word: {
-  \tl_if_empty:NF \l_pecha_word_tl {
-    \pecha_gloss_output:n { \l_pecha_word_tl }
-    \tl_clear:N \l_pecha_word_tl
-  }
-}
-
 \NewDocumentEnvironment{pecha}{}{%
   \par \raggedright \sloppy \parindent=0pt
   \parskip=4pt
   \hfuzz=0.5em
   \pechatibfont \pechatextsize
+  \bool_set_true:N \g_pecha_inside_bool
 }{%
   \par
+  \bool_set_false:N \g_pecha_inside_bool
 }
-
-\cs_new_protected:Npn \__pecha_process_body:n #1 {
-  \tl_if_empty:nF {#1} {
-    \tl_set:Nn \l_pecha_curr_tl {#1}
-    \tl_set:No \l_pecha_head_tl { \tl_head:N \l_pecha_curr_tl }
-    \exp_args:NV \__pecha_process_token:n \l_pecha_head_tl
-    \tl_set:Nx \l_pecha_tail_tl { \tl_tail:N \l_pecha_curr_tl }
-    \tl_if_empty:NF \l_pecha_tail_tl {
-      \exp_args:NV \__pecha_process_body:n \l_pecha_tail_tl
-    }
-  }
-}
-
-\cs_new_protected:Npn \__pecha_process_token:n #1 {
-  \token_if_cs:NTF #1 {
-    \__pecha_flush_word_to_out:
-    \tl_put_right:Nn \l_pecha_out_tl {#1}
-  }{
-    \token_if_eq_catcode:NNTF #1 \c_group_begin_token {
-      \__pecha_flush_word_to_out:
-      \tl_put_right:Nn \l_pecha_out_tl {#1}
-    }{
-      \str_case:nnF {#1} {
-        { ་ } { \__pecha_flush_word_to_out: \tl_put_right:Nn \l_pecha_out_tl { \char_generate:nn { "0F0B } { 12 } } }
-        { ༔ } { \__pecha_flush_word_to_out: \tl_put_right:Nn \l_pecha_out_tl { \char_generate:nn { "0F14 } { 12 } } }
-        { ། } { \__pecha_flush_word_to_out: \tl_put_right:Nn \l_pecha_out_tl { \char_generate:nn { "0F0D } { 12 } } }
-        { ~ } { \__pecha_flush_word_to_out: \tl_put_right:Nn \l_pecha_out_tl { ~ } }
-      }{
-        \__pecha_build_word:N #1
-      }
-    }
-  }
-}
-\cs_generate_variant:Nn \__pecha_process_token:n { x }
-
-\NewDocumentEnvironment{pechascan}{b}{%
-  \par \raggedright \sloppy \parindent=0pt
-  \parskip=4pt
-  \hfuzz=0.5em
-  \pechatibfont \pechatextsize
-  \tl_clear:N \l_pecha_word_tl
-  \tl_clear:N \l_pecha_out_tl
-  \__pecha_process_body:n {#1}
-  \__pecha_flush_word_to_out:
-  \tl_use:N \l_pecha_out_tl
-  \par
-}{}
 
 \newcommand{\pechatext}[1]{\begin{pecha}#1\end{pecha}}
 
@@ -1107,9 +1044,9 @@
   \group_end:
 }
 
-\NewDocumentCommand{\drilbu}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\pechaglosscolor ࿄}}}}
-\NewDocumentCommand{\dorje}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\pechaglosscolor ࿅}}}}
-\NewDocumentCommand{\phurba}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\pechaglosscolor ࿈}}}}
+\NewDocumentCommand{\drilbu}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\tiny\pechaglosscolor ࿄}}}}
+\NewDocumentCommand{\dorje}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\tiny\pechaglosscolor ࿅}}}}
+\NewDocumentCommand{\phurba}{}{\nobreak\kern0.1em\smash{\raisebox{1.2em}{\makebox[0pt][l]{\pechatibfont\pechaglosssize\tiny\pechaglosscolor ࿈}}}}
 \NewDocumentCommand{\damaru}{}{\drilbu}
 
 \endinput
