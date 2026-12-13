@@ -318,111 +318,19 @@
 \renewcommand{\title}[1]{\pechatitle{#1}}
 
 \newcommand{\tibnumeral}[1]{
-  \int_compare:nNnTF {#1} < {100} {
-    \int_case:nn {#1} {
-      {0} {}
-      {1} {gcig}
-      {2} {gnyis}
-      {3} {gsum}
-      {4} {bzhi}
-      {5} {lnga}
-      {6} {drug}
-      {7} {bdun}
-      {8} {b-rgyad}
-      {9} {dgu}
-      {10} {bcu}
-      {11} {bcu~gcig}
-      {12} {bcu~gnyis}
-      {13} {bcu~gsum}
-      {14} {bcu~bzhi}
-      {15} {bco~lnga}
-      {16} {bcu~drug}
-      {17} {bcu~bdun}
-      {18} {bco~b-rgyad}
-      {19} {bcu~dgu}
-      {20} {nyi~shu}
-      {21} {nyi~shu~tsa~gcig}
-      {22} {nyi~shu~tsa~gnyis}
-      {23} {nyi~shu~tsa~gsum}
-      {24} {nyi~shu~tsa~bzhi}
-      {25} {nyi~shu~tse~lnga}
-      {26} {nyi~shu~tsa~drug}
-      {27} {nyi~shu~tsa~bdun}
-      {28} {nyi~shu~tsa~b-rgyad}
-      {29} {nyi~shu~tsa~dgu}
-      {30} {gsum~bcu}
-      {31} {gsum~bcu~so~gcig}
-      {32} {gsum~bcu~so~gnyis}
-      {33} {gsum~bcu~so~gsum}
-      {34} {gsum~bcu~so~bzhi}
-      {35} {gsum~bcu~so~lnga}
-      {36} {gsum~bcu~so~drug}
-      {37} {gsum~bcu~so~bdun}
-      {38} {gsum~bcu~so~b-rgyad}
-      {39} {gsum~bcu~so~dgu}
-      {40} {bzhi~bcu}
-      {41} {bzhi~bcu~zhe~gcig}
-      {42} {bzhi~bcu~zhe~gnyis}
-      {43} {bzhi~bcu~zhe~gsum}
-      {44} {bzhi~bcu~zhe~bzhi}
-      {45} {bzhi~bcu~zhe~lnga}
-      {46} {bzhi~bcu~zhe~drug}
-      {47} {bzhi~bcu~zhe~bdun}
-      {48} {bzhi~bcu~zhe~b-rgyad}
-      {49} {bzhi~bcu~zhe~dgu}
-      {50} {lnga~bcu}
-      {51} {lnga~bcu~nga~gcig}
-      {52} {lnga~bcu~nga~gnyis}
-      {53} {lnga~bcu~nga~gsum}
-      {54} {lnga~bcu~nga~bzhi}
-      {55} {lnga~bcu~nge~lnga}
-      {56} {lnga~bcu~nga~drug}
-      {57} {lnga~bcu~nga~bdun}
-      {58} {lnga~bcu~nga~b-rgyad}
-      {59} {lnga~bcu~nga~dgu}
-      {60} {drug~bcu}
-      {61} {drug~bcu~re~gcig}
-      {62} {drug~bcu~re~gnyis}
-      {63} {drug~bcu~re~gsum}
-      {64} {drug~bcu~re~bzhi}
-      {65} {drug~bcu~re~lnga}
-      {66} {drug~bcu~re~drug}
-      {67} {drug~bcu~re~bdun}
-      {68} {drug~bcu~re~b-rgyad}
-      {69} {drug~bcu~re~dgu}
-      {70} {bdun~bcu}
-      {71} {bdun~bcu~don~gcig}
-      {72} {bdun~bcu~don~gnyis}
-      {73} {bdun~bcu~don~gsum}
-      {74} {bdun~bcu~don~bzhi}
-      {75} {bdun~bcu~don~lnga}
-      {76} {bdun~bcu~don~drug}
-      {77} {bdun~bcu~don~bdun}
-      {78} {bdun~bcu~don~b-rgyad}
-      {79} {bdun~bcu~don~dgu}
-      {80} {b-rgyad~bcu}
-      {81} {b-rgyad~bcu~rgya~gcig}
-      {82} {b-rgyad~bcu~rgya~gnyis}
-      {83} {b-rgyad~bcu~rgya~gsum}
-      {84} {b-rgyad~bcu~rgya~bzhi}
-      {85} {b-rgyad~bcu~rgya~lnga}
-      {86} {b-rgyad~bcu~rgya~drug}
-      {87} {b-rgyad~bcu~rgya~bdun}
-      {88} {b-rgyad~bcu~rgya~b-rgyad}
-      {89} {b-rgyad~bcu~rgya~dgu}
-      {90} {dgu~bcu}
-      {91} {dgu~bcu~go~gcig}
-      {92} {dgu~bcu~go~gnyis}
-      {93} {dgu~bcu~go~gsum}
-      {94} {dgu~bcu~go~bzhi}
-      {95} {dgu~bcu~go~lnga}
-      {96} {dgu~bcu~go~drug}
-      {97} {dgu~bcu~go~bdun}
-      {98} {dgu~bcu~go~b-rgyad}
-      {99} {dgu~bcu~go~dgu}
-    }
+  \int_compare:nNnTF {#1} > {0} {
+    \__pecha_tibetan_digits:n {#1}
   }{
-    #1
+    \char_generate:nn { "0F20 } { 12 }
+  }
+}
+
+\cs_new:Npn \__pecha_tibetan_digits:n #1 {
+  \int_compare:nNnTF {#1} < {10} {
+    \char_generate:nn { \int_eval:n { "0F20 + #1 } } { 12 }
+  }{
+    \__pecha_tibetan_digits:n { \int_div_truncate:nn {#1} {10} }
+    \char_generate:nn { \int_eval:n { "0F20 + \int_mod:nn {#1} {10} } } { 12 }
   }
 }
 
@@ -707,7 +615,7 @@
       }
       \tl_set:Nn \l_pecha_theright_tl {}
       \setbox\@outputbox\hbox{ \pecha_selectframe:n {\@outputbox} }
-      \bool_set_false:N \g_pecha_has_title_bool
+      \bool_gset_false:N \g_pecha_has_title_bool
     }{
       \int_if_odd:nTF {\c@page} {
         \bool_if:NTF \g_pecha_duplex_bool {
